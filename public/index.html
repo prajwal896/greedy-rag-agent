@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greedy Adventures — Find Your Kind of Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FFF9EF;--card:#FFFFFF;--ink:#0A0A0A;--accent:#FF6A00;--muted:#6F655A;--border:#E9DFD2;--shadow:0 8px 30px rgba(0,0,0,.08)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,.anton{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+  .container{max-width:1280px;margin:0 auto;padding:0 24px}
+  section{padding:90px 0}
+  .eyebrow{color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px}
+  .section-head{margin-bottom:44px}
+  .section-head h2{font-size:clamp(38px,5vw,64px)}
+  .section-head p{color:var(--muted);max-width:620px;margin-top:14px;font-size:17px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:14px 30px;font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-white{background:#fff;color:var(--ink)}
+  .btn-black{background:var(--ink);color:#fff}
+  header{position:absolute;top:0;left:0;right:0;z-index:50;padding:20px 0}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .logo img{height:44px;width:auto;filter:brightness(0) invert(1)}
+  nav.main-nav{display:flex;gap:38px}
+  nav.main-nav a{color:#fff;font-weight:600;font-size:15px;opacity:.92}
+  nav.main-nav a:hover{opacity:1;color:var(--accent)}
+  .signin{background:#fff;color:var(--ink);border-radius:999px;padding:10px 24px;font-weight:700;font-size:14px}
+  .contact-fab{position:fixed;right:22px;bottom:22px;z-index:60;background:var(--ink);color:#fff;border-radius:999px;padding:14px 26px;font-weight:700;font-size:15px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:140px 24px 110px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('images/1659901992446-832c80b26354.jpg') center/cover no-repeat}
+  .hero h1{font-size:clamp(52px,9vw,118px);max-width:1000px;margin:0 auto}
+  .hero p{max-width:640px;margin:22px auto 36px;font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,.92)}
+  .hero-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .scroll-chevron{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);color:#fff;opacity:.9;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+  .dest-container{max-width:1500px}
+  .dest-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+  .dest-card{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:5/8;box-shadow:var(--shadow);background:#ddd}
+  .dest-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .dest-card:hover img{transform:scale(1.05)}
+  .dest-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,rgba(0,0,0,.45) 22%,transparent 42%)}
+  .dest-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 16px 20px;color:#fff;text-align:center}
+  .dest-flag{width:44px;height:44px;margin:0 auto 10px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .dest-info h3{font-size:30px}
+  .dest-divider{height:1px;background:rgba(255,255,255,.45);margin:14px 0 12px}
+  .dest-stats{display:flex;justify-content:space-between;align-items:flex-end;min-height:42px;text-align:left}
+  .dest-stats .stat label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:3px}
+  .dest-stats .stat strong{font-size:16px;font-weight:800;white-space:nowrap}
+  .dest-stats .stat.right{text-align:right}
+  .why{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .feature .icon{width:54px;height:54px;border-radius:16px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:var(--accent)}
+  .feature h3{font-family:'Inter',sans-serif;font-weight:800;text-transform:none;letter-spacing:0;font-size:18px;margin-bottom:8px}
+  .feature p{color:var(--muted);font-size:15px}
+  .exp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .exp-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .exp-media{position:relative;aspect-ratio:4/3}
+  .exp-media img{width:100%;height:100%;object-fit:cover}
+  .duration-pill{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.94);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700}
+  .exp-body{padding:22px;display:flex;flex-direction:column;flex:1}
+  .exp-loc{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+  .exp-body h3{font-family:'Inter',sans-serif;font-weight:800;text-transform:none;letter-spacing:0;font-size:20px;line-height:1.25;margin-bottom:14px}
+  .inclusions{list-style:none;margin-bottom:20px}
+  .inclusions li{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:14.5px;padding:5px 0}
+  .inclusions li svg{flex:none;margin-top:3px;color:var(--accent)}
+  .exp-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:16px}
+  .price small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+  .price strong{font-size:19px;font-weight:800}
+  .arrow-btn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s ease}
+  .arrow-btn:hover{background:var(--accent)}
+  .learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .learn-card{display:flex;width:100%;height:280px;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .learn-media{position:relative;flex:0 0 42%}
+  .learn-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .learn-info{flex:1;padding:26px 28px;min-width:0;display:flex;flex-direction:column}
+  .learn-info h3{font-family:'Inter',sans-serif;font-weight:800;text-transform:none;letter-spacing:0;font-size:28px;line-height:1.2;margin:14px 0 16px}
+  .learn-meta{display:flex;flex-wrap:wrap;gap:8px}
+  .learn-meta span{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--muted)}
+  .learn-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .learn-price{font-weight:800;font-size:20px}
+  .learn-price small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+  .learn-loc{color:var(--muted);font-weight:600;font-size:14px}
+  .memories{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .memory-row{display:flex;gap:24px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
+  .memory-row::-webkit-scrollbar{height:6px}
+  .memory-row::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+  .memory-card{position:relative;flex:0 0 270px;aspect-ratio:9/16;border-radius:18px;overflow:hidden;scroll-snap-align:start;box-shadow:var(--shadow)}
+  .memory-card img{width:100%;height:100%;object-fit:cover}
+  .memory-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),transparent 55%)}
+  .memory-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px;color:#fff}
+  .memory-cap strong{display:block;font-size:16px}
+  .memory-cap span{font-size:13px;color:rgba(255,255,255,.85)}
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .blog-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .blog-media{position:relative;aspect-ratio:16/10}
+  .blog-media img{width:100%;height:100%;object-fit:cover}
+  .cat-pill{position:absolute;top:14px;left:14px;background:#fff;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .blog-body{padding:22px;display:flex;flex-direction:column;flex:1}
+  .blog-meta{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:10px}
+  .blog-body h3{font-family:'Inter',sans-serif;font-weight:800;text-transform:none;letter-spacing:0;font-size:20px;line-height:1.3;margin-bottom:10px}
+  .blog-body p{color:var(--muted);font-size:15px;margin-bottom:18px}
+  .read-more{margin-top:auto;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .read-more:hover{color:var(--accent)}
+  .ask-panel{border-radius:24px;overflow:hidden;text-align:center;color:#fff;padding:80px 32px;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),url('images/1659901992446-832c80b26354.jpg') center/cover no-repeat}
+  .ask-panel h2{font-size:clamp(34px,5vw,58px);max-width:760px;margin:0 auto}
+  .ask-panel p{max-width:560px;margin:18px auto 32px;color:rgba(255,255,255,.9);font-size:17px}
+  footer{background:var(--ink);color:#fff;padding:80px 0 0}
+  .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:56px}
+  .footer-brand img{height:48px;width:auto;filter:brightness(0) invert(1);margin-bottom:18px}
+  .footer-brand p{color:rgba(255,255,255,.65);font-size:15px;max-width:300px}
+  footer h4{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:18px}
+  footer ul{list-style:none}
+  footer li{margin-bottom:12px}
+  footer li a{color:rgba(255,255,255,.88);font-size:15px;font-weight:500}
+  footer li a:hover{color:var(--accent)}
+  .footer-bar{border-top:1px solid rgba(255,255,255,.14);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:rgba(255,255,255,.6);font-size:14px}
+  .footer-bar .links{display:flex;gap:26px}
+  .footer-bar a:hover{color:#fff}
+  @media(max-width:1100px){.dest-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:1024px){.blog-grid{grid-template-columns:repeat(2,1fr)}.exp-grid,.why-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:900px){.learn-grid{grid-template-columns:1fr}}
+  @media(max-width:680px){section{padding:64px 0}nav.main-nav{display:none}.dest-grid{grid-template-columns:repeat(2,1fr)}.blog-grid,.exp-grid,.why-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr}.hero{padding-top:120px}.learn-card{flex-direction:column;height:auto}.learn-media{flex:none;height:220px}.learn-info{padding:24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <a class="logo" href="#"><img src="images/logo.png" alt="Greedy Adventures"></a>
+    <nav class="main-nav">
+      <a href="#destinations">Destinations</a>
+      <a href="#learn">Learn</a>
+      <a href="#blog">Blog</a>
+    </nav>
+    <a class="signin" href="#">Sign in</a>
+  </div>
+</header>
+<a class="contact-fab" href="#ask">Contact us</a>
+
+<div class="hero">
+  <div>
+    <h1>Find Your Kind of Adventure</h1>
+    <p>Tandem skydiving at vetted dropzones around the world. Pick a place, pick a date — we handle the rest, you just show up and jump.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-white" href="#destinations">Destinations</a>
+      <a class="btn btn-black" href="#learn">Learn</a>
+    </div>
+  </div>
+  <a class="scroll-chevron" href="#destinations" aria-label="Scroll down"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+</div>
+
+<section id="destinations">
+  <div class="container dest-container">
+    <div class="section-head">
+      <div class="eyebrow">Destinations</div>
+      <h2>Where to Next?</h2>
+      <p>Hand-picked dropzones, licensed instructors, and views you will never forget.</p>
+    </div>
+    <div class="dest-grid">
+      <a class="dest-card" href="#"><img src="images/1644902617098-45abe72a7445.jpg" alt="Pattaya skydiving"><div class="dest-info"><div class="dest-flag">🇹🇭</div><h3>Pattaya</h3><div class="dest-divider"></div><div class="dest-stats"><div class="stat"><label>Altitude</label><strong>13,000 ft</strong></div><div class="stat right"><label>From</label><strong>฿9,500</strong></div></div></div></a>
+      <a class="dest-card" href="#"><img src="images/1582466520428-6241f6cae6a9.jpg" alt="Nepal skydiving"><div class="dest-info"><div class="dest-flag">🇳🇵</div><h3>Nepal</h3><div class="dest-divider"></div><div class="dest-stats"><div class="stat"><label>Altitude</label><strong>10,000 ft</strong></div><div class="stat right"><label>From</label><strong>US$400</strong></div></div></div></a>
+      <a class="dest-card" href="#"><img src="images/1630825828191-6f14ad0b84b8.jpg" alt="Mount Abu skydiving"><div class="dest-info"><div class="dest-flag">🇮🇳</div><h3>Mount Abu</h3><div class="dest-divider"></div><div class="dest-stats"><div class="stat"><label>Altitude</label><strong>10,000 ft</strong></div><div class="stat right"><label>From</label><strong>₹29,999</strong></div></div></div></a>
+      <a class="dest-card" href="#"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="Dubai skydiving"><div class="dest-info"><div class="dest-flag">🇦🇪</div><h3>Dubai</h3><div class="dest-divider"></div><div class="dest-stats"><div class="stat"><label>Altitude</label><strong>13,000 ft</strong></div><div class="stat right"><label>From</label><strong>AED 2,199</strong></div></div></div></a>
+      <a class="dest-card" href="#"><img src="images/1537996194471-e657df975ab4.jpg" alt="Indonesia skydiving"><div class="dest-info"><div class="dest-flag">🇮🇩</div><h3>Indonesia</h3><div class="dest-divider"></div><div class="dest-stats"></div></div></a>
+      <a class="dest-card" href="#"><img src="images/1520106212299-d99c443e4568.jpg" alt="Russia skydiving"><div class="dest-info"><div class="dest-flag">🇷🇺</div><h3>Russia</h3><div class="dest-divider"></div><div class="dest-stats"></div></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Why Greedy Adventures</div>
+      <h2>Jump Without the Guesswork</h2>
+    </div>
+    <div class="why-grid">
+      <div class="feature">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+        <h3>Vetted, licensed dropzones</h3>
+        <p>Every dropzone we list is checked for licensing, safety record, and instructor experience.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg></div>
+        <h3>Confirmed on WhatsApp</h3>
+        <p>Pick a date and we confirm your slot on WhatsApp — no waiting around for emails.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
+        <h3>Transparent pricing</h3>
+        <p>The price you see is the price you pay. No hidden charges at the dropzone.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 6.5 19z"/></svg></div>
+        <h3>Weather-proof plans</h3>
+        <p>Bad weather? Reschedule for free, or take a full refund. Your call.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experiences">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Experiences</div>
+      <h2>Pick Your First Jump</h2>
+      <p>First time? Perfect. Every tandem jump includes a full briefing and an instructor strapped in with you.</p>
+    </div>
+    <div class="exp-grid">
+      <div class="exp-card">
+        <div class="exp-media"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="Palm Tandem Skydive"><span class="duration-pill">4 hours</span></div>
+        <div class="exp-body">
+          <div class="exp-loc">Palm Dropzone, Dubai</div>
+          <h3>Palm Tandem Skydive</h3>
+          <ul class="inclusions">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>13,000 ft jump over the Palm</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Photos + edited video</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Check-in &amp; briefing included</li>
+          </ul>
+          <div class="exp-foot"><div class="price"><small>Per person</small><strong>AED 2,749</strong></div><a class="arrow-btn" href="#" aria-label="View Palm Tandem Skydive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-media"><img src="images/1644902617098-45abe72a7445.jpg" alt="Sea View Tandem Skydive Pattaya"><span class="duration-pill">4–5 hours</span></div>
+        <div class="exp-body">
+          <div class="exp-loc">Pattaya, Thailand</div>
+          <h3>Sea View Tandem Skydive</h3>
+          <ul class="inclusions">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>13,000 ft, 60s freefall</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Photo + video package</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hotel transfers</li>
+          </ul>
+          <div class="exp-foot"><div class="price"><small>From</small><strong>฿9,500</strong></div><a class="arrow-btn" href="#" aria-label="View Sea View Tandem Skydive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-media"><img src="images/1630825828191-6f14ad0b84b8.jpg" alt="Tandem Skydive Mount Abu"><span class="duration-pill">3–4 hours</span></div>
+        <div class="exp-body">
+          <div class="exp-loc">Mount Abu, Rajasthan</div>
+          <h3>Tandem Skydive Mount Abu</h3>
+          <ul class="inclusions">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>~10,000 ft jump</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Photos + video</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Certificate + refreshments</li>
+          </ul>
+          <div class="exp-foot"><div class="price"><small>Per person</small><strong>₹35,400</strong></div><a class="arrow-btn" href="#" aria-label="View Tandem Skydive Mount Abu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-media"><img src="images/1582466520428-6241f6cae6a9.jpg" alt="Tandem Skydive Pokhara"><span class="duration-pill">3 hours</span></div>
+        <div class="exp-body">
+          <div class="exp-loc">Pokhara, Nepal</div>
+          <h3>Tandem Skydive Pokhara</h3>
+          <ul class="inclusions">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Annapurna &amp; Phewa Lake views</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Photos + video included</li>
+          </ul>
+          <div class="exp-foot"><div class="price"><small>From</small><strong>$750</strong></div><a class="arrow-btn" href="#" aria-label="View Tandem Skydive Pokhara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="learn">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Learn</div>
+      <h2>Ready to Jump on Your Own?</h2>
+      <p>Go from tandem passenger to licensed skydiver with structured courses in Pattaya.</p>
+    </div>
+    <div class="learn-grid">
+      <a class="learn-card" href="#">
+        <div class="learn-media"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="A License Course Pattaya"><span class="duration-pill">16 days</span></div>
+        <div class="learn-info">
+          <div class="exp-loc">Pattaya, Thailand</div>
+          <h3>A License Course</h3>
+          <div class="learn-meta"><span>25 jumps</span><span>USPA A License</span><span>Ground school included</span></div>
+          <div class="learn-foot"><div class="learn-price"><small>From</small>฿155,800</div><span class="learn-loc">Pattaya</span></div>
+        </div>
+      </a>
+      <a class="learn-card" href="#">
+        <div class="learn-media"><img src="images/1630825828191-6f14ad0b84b8.jpg" alt="AFF Course Pattaya"><span class="duration-pill">8 days</span></div>
+        <div class="learn-info">
+          <div class="exp-loc">Pattaya, Thailand</div>
+          <h3>AFF Course</h3>
+          <div class="learn-meta"><span>7 jumps</span><span>Equipment included</span><span>1-on-1 instruction</span></div>
+          <div class="learn-foot"><div class="learn-price"><small>From</small>฿85,800</div><span class="learn-loc">Pattaya</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="memories">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Memories</div>
+      <h2>Fresh Off the Plane</h2>
+      <p>Real jumps, real faces, zero regrets.</p>
+    </div>
+    <div class="memory-row">
+      <div class="memory-card"><img src="images/1644902617098-45abe72a7445.jpg" alt="Pattaya tandem jump"><div class="memory-cap"><strong>Thailand</strong><span>Tandem Skydive · Pattaya</span></div></div>
+      <div class="memory-card"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="Dubai tandem jump"><div class="memory-cap"><strong>UAE</strong><span>Tandem Skydive · Dubai</span></div></div>
+      <div class="memory-card"><img src="images/1582466520428-6241f6cae6a9.jpg" alt="Pokhara tandem jump"><div class="memory-cap"><strong>Nepal</strong><span>Tandem Skydive · Pokhara</span></div></div>
+      <div class="memory-card"><img src="images/1630825828191-6f14ad0b84b8.jpg" alt="Mount Abu tandem jump"><div class="memory-cap"><strong>India</strong><span>Tandem Skydive · Mount Abu</span></div></div>
+      <div class="memory-card"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="Dubai skyline jump"><div class="memory-cap"><strong>UAE</strong><span>Palm Dropzone · Dubai</span></div></div>
+      <div class="memory-card"><img src="images/1659901992446-832c80b26354.jpg" alt="Freefall moment"><div class="memory-cap"><strong>Thailand</strong><span>Sea View Jump · Pattaya</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="blog">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Blog</div>
+      <h2>Read Before You Jump</h2>
+    </div>
+    <div class="blog-grid">
+      <article class="blog-card">
+        <div class="blog-media"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="Dubai Palm Dropzone"><span class="cat-pill">Guides</span></div>
+        <div class="blog-body">
+          <div class="blog-meta">22 Oct 2026 · 4 min read</div>
+          <h3>Skydiving Over the Palm: A First-Timer's Guide to Dubai</h3>
+          <p>What the Palm dropzone jump actually feels like, what to wear, and how to book the best slot.</p>
+          <a class="read-more" href="#">Read more <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        </div>
+      </article>
+      <article class="blog-card">
+        <div class="blog-media"><img src="images/1640968272493-8bc83db2cf41.jpg" alt="AFF course"><span class="cat-pill">Learn</span></div>
+        <div class="blog-body">
+          <div class="blog-meta">25 Aug 2025 · 5 min read</div>
+          <h3>AFF Explained: Your First Step to Jumping Solo</h3>
+          <p>How the Accelerated Freefall course works, jump by jump, and what it takes to pass each level.</p>
+          <a class="read-more" href="#">Read more <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        </div>
+      </article>
+      <article class="blog-card">
+        <div class="blog-media"><img src="images/1582466520428-6241f6cae6a9.jpg" alt="Pokhara Nepal"><span class="cat-pill">Guides</span></div>
+        <div class="blog-body">
+          <div class="blog-meta">19 Aug 2025 · 5 min read</div>
+          <h3>Pokhara From 10,000 Feet: Nepal's Most Scenic Jump</h3>
+          <p>Annapurna on one side, Phewa Lake below — why Pokhara is on every skydiver's list.</p>
+          <a class="read-more" href="#">Read more <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="ask" style="padding-top:0">
+  <div class="container">
+    <div class="ask-panel">
+      <h2>Nervous? Every First-Timer Is. Ask Us Anything.</h2>
+      <p>Weight limits, weather, what it feels like, which package fits you — no question is too small before your first jump.</p>
+      <a class="btn btn-white" href="#">Ask a question</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="Greedy Adventures">
+        <p>Tandem skydiving at vetted dropzones worldwide. Find your kind of adventure.</p>
+      </div>
+      <div>
+        <h4>Destinations</h4>
+        <ul>
+          <li><a href="#">Pattaya</a></li>
+          <li><a href="#">Nepal</a></li>
+          <li><a href="#">Mount Abu</a></li>
+          <li><a href="#">Dubai</a></li>
+          <li><a href="#">Indonesia</a></li>
+          <li><a href="#">Russia</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">Memories</a></li>
+          <li><a href="#">Contact us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="#">Cancellations</a></li>
+          <li><a href="#">My bookings</a></li>
+          <li><a href="#">My account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>© 2026 Greedy Adventures. All rights reserved.</span>
+      <div class="links"><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+  </div>
+</footer>
+<!-- Greedy Adventures RAG agent (sky-guide) -->
+<link rel="stylesheet" href="agent/agent.css">
+<script src="agent/agent.js" defer></script>
+</body>
+</html>
