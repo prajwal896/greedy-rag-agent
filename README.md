@@ -53,3 +53,75 @@ start with `npm start`. Set `TRUST_PROXY=1` behind a proxy so the rate-limiter s
 Do **not** commit `.env`.
 
 See `LOW_LEVEL_DESIGN.md` (delivered separately) for the full internal walkthrough.
+
+## 6. Live demo
+
+**https://greedy-rag-agent.vercel.app** — homepage copy with the sky-guide
+chat widget (click the skydiver, bottom-right). Health check:
+https://greedy-rag-agent.vercel.app/api/health
+
+## 7. Why a custom widget instead of a chat SDK
+
+I researched the usual approach (embeddable chat SDKs / default chat
+templates) and deliberately did not use one. Every website's chat widget
+looks the same, and the brief explicitly said no default chat template.
+For a skydiving company, the entry point itself should feel like the
+product: a skydiver sits in the corner, flies up leaving a trail, and the
+chat panel forms in his wake, in Greedy's own cream/orange theme. A custom
+widget (vanilla JS + CSS, ~16 KB) also keeps full control over streaming,
+grounding and styling with zero extra dependency weight. The trade-off is
+owning the widget code myself, which is small and fully in
+`public/agent/`.
+
+## 8. Architecture
+
+```
+knowledge/*.md ──► scripts/ingest.js ──► chunker ──► Gemini embeddings ──► Qdrant Cloud
+                                                                             │
+user question ──► embed query ──► Qdrant top-6 chunks ──► Gemini Flash (SSE) ──► widget
+```
+
+- **Knowledge base:** the entire greedyadventures.com site scraped into one
+  structured MD file (787 lines, 13 sections), including a flag that
+  homepage headline prices are lower than bookable prices — the agent only
+  ever quotes bookable prices.
+- **Retrieval:** Qdrant Cloud, collection `greedy_adventures_kb`, 768-dim
+  cosine vectors from `gemini-embedding-001`, 60 chunks.
+- **Generation:** Gemini Flash with automatic model discovery + fallback
+  (newest Flash first; a failing model is skipped automatically), streamed
+  to the widget over Server-Sent Events.
+- **Grounding:** the system prompt allows answers only from retrieved
+  context; anything not stated on the website is answered as such, with a
+  human-callback offer. No invented prices, contacts or discounts.
+- **Server:** Express, deployed on Vercel as a serverless function
+  (`api/index.js` + `vercel.json`); the same code runs locally with
+  `npm start`.
+
+## 9. Design decisions
+
+- Demo page is a faithful copy of their homepage (same images, packages,
+  cream `#FFF9EF` background, orange `#FF6A00` accent, Anton + Inter), with
+  small improvements where the original felt weak — e.g. destination cards
+  as rectangular tabs in a single line, and the two "Ready to jump on your
+  own" cards side by side, horizontally rectangular.
+- Chat panel matches their theme; no gradients, no sparkle icons, no
+  default template look.
+- Rate limit: 20 chat requests/minute/IP. Secrets only in env vars, never
+  committed (`.env` is gitignored; `.env.example` documents the names).
+
+## 10. Known limitations (honest)
+
+- The brief asked for Next.js; this build is Express + a static page,
+  deployed on Vercel. The RAG core is framework-independent, so porting to
+  Next.js route handlers is mechanical, but it is not Next.js today.
+- Package cards inside chat and a booking card with date picker are not
+  built yet; the agent answers package/booking questions in text and offers
+  a callback. That is the next step.
+- No public phone/WhatsApp/email exists on their website, so the agent
+  cannot give contact details — it says so instead of inventing them.
+
+## 11. AI usage
+
+Built with Claude Code (agent code) and Muse (research, knowledge base,
+deploy, testing). Full honest log, prompts and planning note:
+[`ai-log/ai-log.md`](ai-log/ai-log.md).
