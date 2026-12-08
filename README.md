@@ -1,127 +1,338 @@
-# Greedy Adventures — RAG Agent (Sky-guide)
+# Greedy RAG Agent
 
-A static copy of the greedyadventures.com homepage is the backdrop. On top of it sits a
-skydiver in the bottom-right corner. Click him: he flies to the top of the screen leaving a
-blue trail, and a beige chat panel forms in his wake. Answers come from your knowledge-base
-PDF via **Qdrant** (vector search) + **Gemini Flash** (generation, with automatic model fallback).
+An AI-powered skydiving assistant designed to help website visitors explore information, get answers to their questions, and make informed decisions through a custom conversational experience.
 
-## 1. What you need (3 secrets, all go in `.env`)
+Rather than integrating a conventional chatbot, this project features a custom-built skydiving-inspired chat widget with animations designed to complement the website's identity.
 
-| Value | Where to find it |
+**Live Demo:** https://greedy-rag-agent.vercel.app
+
+**GitHub Repository:** https://github.com/prajwal896/greedy-rag-agent
+
+---
+
+## 1. Project Overview
+
+Greedy RAG Agent is a Retrieval-Augmented Generation (RAG) based conversational assistant built for a skydiving website.
+
+The primary objective was to create an assistant that could answer visitor queries using the website's knowledge base instead of relying entirely on an AI model's general knowledge.
+
+The project combines:
+- Retrieval-Augmented Generation (RAG)
+- Gemini Embeddings for semantic representation
+- Qdrant as the vector database
+- Gemini Flash for response generation
+- A custom-built animated chat interface
+
+The focus was not just on building an AI chatbot, but also on creating an experience that feels like a natural extension of the website.
+
+## 2. Chat SDK Selection & Custom Widget
+
+### Why a custom chat widget?
+
+The assignment preferred an open-source chat SDK. However, I decided to build a custom chat widget instead.
+
+The reason was primarily design and user experience.
+
+Most websites use conventional chat interfaces that look almost identical. Since this project revolves around skydiving, I wanted the assistant itself to reflect the website's theme.
+
+I developed a custom skydiving-inspired chat widget featuring:
+- Custom skydiver-inspired animations.
+- A distinctive interaction experience.
+- Visual elements consistent with the website's identity.
+- A conversational interface designed specifically for this project.
+
+The intention was to avoid introducing a generic third-party interface that would feel disconnected from the website.
+
+**Trade-off:** Building a custom widget provided greater control over the appearance and interactions, but required additional development effort compared to integrating an existing open-source SDK.
+
+## 3. Technical Architecture
+
+The project follows a Retrieval-Augmented Generation architecture.
+
+### How it works
+
+The knowledge retrieval and response-generation pipeline works as follows:
+
+1. **Knowledge Base:** Relevant website information and reference content are collected.
+2. **Chunking:** The knowledge base is divided into smaller, manageable text chunks to improve retrieval.
+3. **Embedding Generation:** Gemini Embeddings converts the text chunks into vector representations.
+4. **Vector Storage:** These embeddings and their associated content are stored in Qdrant.
+5. **User Query:** A visitor submits a question through the custom chat widget.
+6. **Semantic Retrieval:** The user's query is converted into an embedding and used to retrieve relevant information from Qdrant.
+7. **Response Generation:** Retrieved context is passed to Gemini Flash, which generates a response grounded in the available information.
+8. **Response Delivery:** The generated answer is displayed through the custom chat interface.
+
+### Architecture Diagram
+
+```text
+             USER
+               |
+               v
+      Custom Chat Widget
+               |
+               v
+         User Query
+               |
+               v
+       Gemini Embeddings
+               |
+               v
+            Qdrant
+       Vector Retrieval
+               |
+               v
+       Relevant Context
+               |
+               v
+         Gemini Flash
+        Response Generation
+               |
+               v
+       Grounded Response
+               |
+               v
+        Custom Chat UI
+```
+
+### Knowledge Ingestion Pipeline
+
+```text
+Website Knowledge Base
+          |
+          v
+       Chunking
+          |
+          v
+   Gemini Embeddings
+          |
+          v
+     Vector Storage
+          |
+          v
+        Qdrant
+```
+
+### Grounding Rules
+
+The assistant is intended to prioritize information retrieved from the project's knowledge base.
+
+The grounding approach follows these principles:
+
+- Retrieved knowledge should be the primary source for answering project-specific questions.
+- Responses should remain relevant to the visitor's actual question.
+- The assistant should avoid inventing prices, policies, availability, or other business-specific information.
+- If sufficient information is unavailable in the retrieved context, the assistant should acknowledge the limitation rather than confidently fabricate an answer.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| `GEMINI_API_KEY` | https://aistudio.google.com/apikey → **Create API key** |
-| `QDRANT_URL` | https://cloud.qdrant.io → your cluster → **Cluster URL** (keep the `:6333` port) |
-| `QDRANT_API_KEY` | Same cluster page → **API Keys** tab → **Create** (copy it immediately, it is shown once) |
+| JavaScript | Application development |
+| Node.js | Backend runtime |
+| Express.js | Backend server and API |
+| HTML, CSS, JavaScript | Frontend interface |
+| Gemini Embeddings | Text and query embeddings |
+| Qdrant | Vector database |
+| Gemini Flash | AI response generation |
+| Git & GitHub | Version control |
 
-Also installed on your machine: **Node.js 18.17+** (https://nodejs.org, check with `node -v`).
+## 5. Design Decisions
 
-## 2. Run it
+### A. Website UI Improvements
+
+Before developing the assistant, I reviewed the original website and identified several visual issues that could negatively affect the visitor experience.
+
+Rather than simply reproducing the existing layout, I created a redesigned static website.
+
+Some of the improvements included:
+
+**1. Image Presentation**
+
+Certain horizontally rectangular sections contained images that appeared noticeably blurry because of how the images were presented.
+
+I adjusted the layout to provide better visual proportions and a more balanced presentation.
+
+**2. The "Ready to Jump on Your Own" Section**
+
+This section contained considerable unused vertical space, making the overall layout feel incomplete.
+
+I redesigned the section to use the available space more effectively.
+
+**3. Minimalism Without Emptiness**
+
+My design philosophy was to distinguish between minimalism and simply removing content.
+
+A minimal website should feel clean and intentional, not incomplete.
+
+I aimed to maintain sufficient visual content and spacing so that visitors could naturally navigate toward the information they need without unnecessary clutter.
+
+### B. Choosing Qdrant Over a General-Purpose Database
+
+For vector storage and semantic retrieval, I chose Qdrant.
+
+While databases such as MongoDB Atlas also support vector search, Qdrant is specifically designed around vector search and similarity retrieval.
+
+The decision was based on:
+
+- A dedicated vector database architecture.
+- Semantic similarity search capabilities.
+- Efficient storage and retrieval of embeddings.
+- A technology stack specifically suited to the RAG retrieval pipeline.
+
+The choice was driven by the requirements of this project rather than an assumption that other databases cannot perform vector searches.
+
+### C. Custom Chat Experience
+
+I deliberately avoided a conventional chatbot interface.
+
+The custom animated skydiving widget was designed to make the assistant feel like part of the website rather than an external tool embedded into it.
+
+## 6. Project Setup
+
+### Prerequisites
+
+- Node.js and npm
+- A Google Gemini API key
+- A Qdrant instance (local or cloud)
+- Git
+
+### Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+PORT=3000
+GEMINI_API_KEY=your_gemini_api_key
+QDRANT_URL=your_qdrant_url
+QDRANT_API_KEY=your_qdrant_api_key
+```
+
+Replace the placeholder values with your actual credentials.
+
+Never commit your `.env` file or expose API keys publicly.
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/prajwal896/greedy-rag-agent.git
+
+cd greedy-rag-agent
+```
+
+Install dependencies:
 
 ```bash
 npm install
-cp .env.example .env        # Windows: copy .env.example .env   → then fill in the 3 values
-npm run check               # optional: tests keys, Qdrant, embeddings, Flash models
-npm run ingest              # reads /knowledge → embeds → stores in Qdrant (run once, and after any KB change)
-npm start                   # open http://localhost:3000
 ```
 
-## 3. Things you may want to change
+### Knowledge Base Ingestion
 
-| What | Where |
+Run the ingestion script to process the knowledge base, generate embeddings, and store the resulting vectors in Qdrant.
+
+```bash
+npm run ingest
+```
+
+### Run the Application
+
+```bash
+npm start
+```
+
+For development:
+
+```bash
+npm run dev
+```
+
+### Deployment
+
+The application is deployed on Vercel as a serverless function (`api/index.js` + `vercel.json`), and the same code runs on any Node.js-compatible hosting platform.
+
+Deployment requires:
+- Configuring the environment variables.
+- Connecting to a hosted Qdrant instance.
+- Providing the Gemini API credentials.
+- Running the knowledge ingestion process.
+- Starting the Express server (or deploying the serverless entry on Vercel).
+
+**Deployment URL:** https://greedy-rag-agent.vercel.app
+
+## 7. Known Limitations & Scope Decisions
+
+The current implementation focuses on building a functional RAG-based conversational assistant rather than recreating the entire website's functionality inside a chat interface.
+
+Some assignment requirements were approached differently based on the intended purpose of the project.
+
+| Assignment Requirement | Implementation |
 |---|---|
-| Knowledge base | Replace/add `.pdf`, `.md`, `.txt` in `/knowledge`, then `npm run ingest` |
-| Skydiver image | `public/agent/skydiver.png` (transparent PNG, head toward upper-left works best) |
-| Skydiver position | `public/agent/agent.css` → `--ga-right`, `--ga-diver-bottom` (default sits just above the site's "Contact us" button) |
-| Chat colours | `public/agent/agent.css` → `--ga-beige`, `--ga-accent`, … at the top |
-| Animation speed | `public/agent/agent.js` → `UP_MS` (open) and `DOWN_MS` (close) |
-| Bot personality / rules | `server/rag.js` → `SYSTEM_PROMPT` |
-| Gemini model order | Nothing to do (auto-discovery). Optional override: `GEMINI_MODELS=` in `.env` |
+| RAG-based AI assistant | Implemented |
+| Gemini Embeddings | Implemented |
+| Qdrant vector database | Implemented |
+| Gemini Flash response generation | Implemented |
+| Custom animated chat interface | Implemented |
+| Next.js | Not implemented; current build uses Express with a static frontend |
+| Package cards inside chat | Not implemented |
+| Booking card with date picker | Not implemented |
 
-## 4. Gemini model fallback (no more manual updates)
+### Why Package and Booking Cards Were Not Prioritized
 
-On each start the server asks Google for the models your key can use, keeps the **Flash**
-ones (no TTS/image/live/pro), and sorts newest → oldest, full Flash before Flash-Lite. A
-hard-coded list in `server/config.js` is appended as a safety net. If a model errors (404,
-403, 429, 5xx, timeout, empty reply) before answering, the next one is tried automatically
-and the failed one is skipped for a few minutes. Visit `/api/health` to see the current order.
+The website already provides its own interface for presenting information and handling visitor interactions.
 
-## 5. Deploying
+I felt that duplicating the booking experience inside a conversational interface would not necessarily improve the user experience.
 
-Any Node host works (Render, Railway, Fly, a VPS). Set the same variables as environment
-variables, run `npm run ingest` once (locally is fine — it writes to your Qdrant cloud), and
-start with `npm start`. Set `TRUST_PROXY=1` behind a proxy so the rate-limiter sees real IPs.
-Do **not** commit `.env`.
+A chatbot is particularly useful for answering questions, retrieving information, and helping visitors understand available services. However, booking involves more structured interactions, where a dedicated website interface can provide a clearer experience.
 
-See `LOW_LEVEL_DESIGN.md` (delivered separately) for the full internal walkthrough.
+Rather than forcing every website feature into the chatbot, I chose to keep the assistant focused on its primary purpose: knowledge retrieval and conversational assistance.
 
-## 6. Live demo
+### Future Scope: Voice-Based Booking Assistant
 
-**https://greedy-rag-agent.vercel.app** — homepage copy with the sky-guide
-chat widget (click the skydiver, bottom-right). Health check:
-https://greedy-rag-agent.vercel.app/api/health
+One potential direction for extending this project would be integrating a voice-based AI agent.
 
-## 7. Why a custom widget instead of a chat SDK
+Unlike a conventional text chatbot, a voice agent could provide a more natural conversational booking experience by guiding visitors through the process, collecting relevant details, and interacting with the website's booking system.
 
-I researched the usual approach (embeddable chat SDKs / default chat
-templates) and deliberately did not use one. Every website's chat widget
-looks the same, and the brief explicitly said no default chat template.
-For a skydiving company, the entry point itself should feel like the
-product: a skydiver sits in the corner, flies up leaving a trail, and the
-chat panel forms in his wake, in Greedy's own cream/orange theme. A custom
-widget (vanilla JS + CSS, ~16 KB) also keeps full control over streaming,
-grounding and styling with zero extra dependency weight. The trade-off is
-owning the widget code myself, which is small and fully in
-`public/agent/`.
+This could potentially make booking more intuitive while keeping the existing website booking interface available.
 
-## 8. Architecture
+These are intentional scope decisions and potential future improvements, not features claimed to be implemented in the current version.
 
-```
-knowledge/*.md ──► scripts/ingest.js ──► chunker ──► Gemini embeddings ──► Qdrant Cloud
-                                                                             │
-user question ──► embed query ──► Qdrant top-6 chunks ──► Gemini Flash (SSE) ──► widget
-```
+### Limitations
 
-- **Knowledge base:** the entire greedyadventures.com site scraped into one
-  structured MD file (787 lines, 13 sections), including a flag that
-  homepage headline prices are lower than bookable prices — the agent only
-  ever quotes bookable prices.
-- **Retrieval:** Qdrant Cloud, collection `greedy_adventures_kb`, 768-dim
-  cosine vectors from `gemini-embedding-001`, 60 chunks.
-- **Generation:** Gemini Flash with automatic model discovery + fallback
-  (newest Flash first; a failing model is skipped automatically), streamed
-  to the widget over Server-Sent Events.
-- **Grounding:** the system prompt allows answers only from retrieved
-  context; anything not stated on the website is answered as such, with a
-  human-callback offer. No invented prices, contacts or discounts.
-- **Server:** Express, deployed on Vercel as a serverless function
-  (`api/index.js` + `vercel.json`); the same code runs locally with
-  `npm start`.
+- The frontend currently uses a static website rather than Next.js.
+- Interactive package cards are not yet integrated into the conversation.
+- The booking flow, including a date-picker component, is not implemented.
+- The current implementation may not cover every possible visitor query if the required information is absent from the knowledge base.
 
-## 9. Design decisions
+These are acknowledged gaps in the current version rather than features being presented as completed.
 
-- Demo page is a faithful copy of their homepage (same images, packages,
-  cream `#FFF9EF` background, orange `#FF6A00` accent, Anton + Inter), with
-  small improvements where the original felt weak — e.g. destination cards
-  as rectangular tabs in a single line, and the two "Ready to jump on your
-  own" cards side by side, horizontally rectangular.
-- Chat panel matches their theme; no gradients, no sparkle icons, no
-  default template look.
-- Rate limit: 20 chat requests/minute/IP. Secrets only in env vars, never
-  committed (`.env` is gitignored; `.env.example` documents the names).
+## 8. Future Improvements
 
-## 10. Known limitations (honest)
+Potential improvements include:
 
-- The brief asked for Next.js; this build is Express + a static page,
-  deployed on Vercel. The RAG core is framework-independent, so porting to
-  Next.js route handlers is mechanical, but it is not Next.js today.
-- Package cards inside chat and a booking card with date picker are not
-  built yet; the agent answers package/booking questions in text and offers
-  a callback. That is the next step.
-- No public phone/WhatsApp/email exists on their website, so the agent
-  cannot give contact details — it says so instead of inventing them.
+- Migrating the frontend to Next.js.
+- Adding interactive skydiving package cards directly inside chat responses.
+- Implementing a booking card with a date picker.
+- Improving knowledge-base coverage and retrieval quality.
+- Adding more structured responses for package and booking-related queries.
+- Improving the overall conversational experience.
 
-## 11. AI usage
+## 9. Development Philosophy
 
-Built with Claude Code (agent code) and Muse (research, knowledge base,
-deploy, testing). Full honest log, prompts and planning note:
-[`ai-log/ai-log.md`](ai-log/ai-log.md).
+The central idea behind this project was to build an AI assistant that complements a website rather than attempting to replace every existing website interaction.
+
+I focused on three principles:
+
+1. **Purpose-driven functionality:** The assistant should excel at retrieving knowledge and answering visitor questions instead of unnecessarily duplicating existing website features.
+2. **Contextual user experience:** The interface should reflect the identity of the website. This led to the development of a custom animated skydiving chat widget.
+3. **Practical technical decisions:** Technologies and architectural choices should serve the actual requirements of the application.
+
+I believe good product development is not just about implementing every possible feature. It is also about understanding which features genuinely improve the user experience and which are better handled elsewhere.
+
+## 10. AI Usage
+
+Built with Claude Code (agent code) and Muse (research, knowledge base, deploy, testing). Full honest log, prompts and planning note: [`ai-log/ai-log.md`](ai-log/ai-log.md).
+
+---
+
+**Built as part of an AI-powered website assistant project.**
