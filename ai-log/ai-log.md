@@ -118,3 +118,7 @@ part (model selection) was designed out in the first prompt. The one real
 issue was operational, not code: deploying before ingesting the knowledge
 base. AI wrote most of the code; the decisions — Qdrant, the skydiver
 widget, model fallback, one-zip build, grounded-only answers — were mine.
+
+## Raw prompts
+
+The complete, unedited prompt log is in [`prompts.md`](prompts.md).
